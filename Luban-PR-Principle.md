@@ -2,6 +2,8 @@
 
 > 本文档解释鲁班（fleet-luban）v2 人设的 Git/PR 自主闭环原理：什么时候触发、如何决策、算法逻辑是什么。
 > 由墨客（moke）和 CMO 协同撰写。
+>
+> **相关 Issue**: [#1 — fleet agents not included in tool.execute.before hook](https://github.com/shuxiaoer/nq.fleet/issues/1)
 
 ---
 
@@ -217,6 +219,26 @@
 |---|---|---|
 | v1 | 2026-12-08 | 初始：rotating 工程执行者，仅编码/重构 |
 | v2 | 2026-12-08 | **standing + Git/PR 自主闭环**：噪声过滤、原子提交、PR 即验证、判官联动 |
+
+---
+
+## 九、Bug 修复记录（Issue #1）
+
+**问题**：鲁班从未自动 commit/PR。
+
+**根因**：`src/index.js` 的 `tool.execute.before` hook 中，`potetoAgentNames` 只包含 `poteto-agent` 和 `pstack-agent-*`，**不包含 `fleet-*` agent**。当 Sisyphus 派发 `fleet-luban` 时，hook 在第 180 行直接 return，不注入 worker.md 规则和 skill 路径。
+
+**修复**（commit `4a681dd`）：
+1. `potetoAgentNames` 加入所有 `fleet-*` agent
+2. Delegation table 注入文本强化："优先派发 Fleet 角色（而非 poteto-agent）"
+3. 增加明确提示："鲁班（fleet-luban）拥有 git commit + 开 PR 的自主权"
+
+**验证**：
+- `tool.execute.before` 现在为 `fleet-luban` 注入 worker.md ✅
+- Delegation table 显示 luban 的 Git/PR 触发条件 ✅
+- `npm run verify` 全部通过 ✅
+
+**Issue**: https://github.com/shuxiaoer/nq.fleet/issues/1
 
 ---
 
