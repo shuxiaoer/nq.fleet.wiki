@@ -9,12 +9,13 @@
 | [Luban](./Luban) | 鲁班（fleet-luban）角色人设 v2 — Git/PR 自主闭环 |
 | [Architecture](./Architecture) | 三系统融合架构深度解析 |
 | [Community-Strategy](./Community-Strategy) | 社区影响力策略和 90 天执行计划 |
-| [Dispatch-Case](./Dispatch-Case) | category vs subagent_type 派发案例与修复 |
+| [AI编队Dispatch错误案例](./AI编队Dispatch错误案例) | category vs subagent_type 派发案例与修复 |
 | [Configuration-Principles](./Configuration-Principles) | 免费模型（pangu）vs 付费（go）两种配置档案原理 |
 
 ## 项目链接
 
 - **GitHub**: https://github.com/shuxiaoer/nq.fleet
+- **Feature Tree (GitHub Project)**: https://github.com/orgs/shuxiaoer/projects/5
 - **README (EN)**: [README.md](../blob/main/README.md)
 - **README (中文)**: [README.zh.md](../blob/main/README.zh.md)
 - **CONTRIBUTING**: [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md)
