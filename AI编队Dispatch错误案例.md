@@ -45,6 +45,37 @@ task(subagent_type="fleet-huashi", ...)   # → Agent: fleet-huashi
 task(category="visual-engineering", ...)  # → Agent: Sisyphus-Junior
 ```
 
+### 派发解析流程
+
+```
+task 工具收到调用
+  │
+  ├─ 给了 subagent_type ────────────→ 直接 agent lane
+  │                                     ├─ fleet-* → fleet 角色（nq.fleet 注册）
+  │                                     └─ poteto-* / 内置 → 对应 agent
+  │
+  └─ 没给 subagent_type
+      ├─ 给了 category ─────────────→ Sisyphus-Junior category 优化模型 lane
+      │                                （不查 cfg.agent，永远命中不了 fleet 角色）
+      └─ 没给 category ─────────────→ 报错：缺少派发目标
+```
+
+### 逐步走查：一次 category 派发发生了什么
+
+1. 你调用 `task(category="visual-engineering", prompt="...")`。
+2. `task` 工具看到没有 `subagent_type`，于是走 category lane。
+3. category lane 把 `visual-engineering` 映射到 Sisyphus-Junior 的 category 优化模型。
+4. 它**不查** `cfg.agent`，所以 fleet-huashi 不在候选里。
+5. 结果：子代理是 Sisyphus-Junior，没有 fleet 人格、权限边界、协作指南。
+
+### 逐步走查：一次正确的 fleet 派发
+
+1. 你调用 `task(subagent_type="fleet-huashi", prompt="...")`。
+2. `task` 工具看到 `subagent_type`，走直接 agent lane。
+3. 它查 `cfg.agent["fleet-huashi"]`（由 nq.fleet 插件的 config hook 注册）。
+4. 命中 fleet-huashi，加载 persona + 权限边界 + 协作指南。
+5. 结果：子代理是 fleet-huashi，按角色人设工作。
+
 ## 根因
 
 两条派发路径，一个注册表。`category` 是 Sisyphus-Junior 的 category 优化模型 lane；`subagent_type` 是直接 agent lane。fleet 角色只在后者。用 `category=` 派发 fleet 工作会**静默回退**到 Sisyphus-Junior——不报错、不警告，只是角色没了。
@@ -125,6 +156,16 @@ npm test               # 两个 dispatch 用例绿
 | pstack 角色模型 | `~/.config/opencode/pstack-models.json` | 9 个 pstack 角色的模型（`/setup-pstack` 写入） | `/setup-pstack` |
 | fleet 角色注册表 | `fleet/fleet.yaml`（仓内真源） | 10 个 fleet 角色的人格 / 自治上限 / 预算 / 权限 | nq.fleet 仓 |
 | fleet agent 注册 | `src/index.js` `config` hook | 把 `buildFleetAgents` 的结果写入 `cfg.agent` | nq.fleet 仓 |
+
+示例（opencode 用户配置里的插件入口）：
+
+```jsonc
+// ~/.config/opencode/opencode.jsonc
+{
+  "plugin": ["file:///absolute/path/to/nq.fleet/src/plugin.js"],
+  "model": "pangu/Pangu_505B_ultra"
+}
+```
 
 切换脚本（ontonexus 仓）：
 
