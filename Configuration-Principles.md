@@ -62,4 +62,4 @@ python3 src/utility/opencode_profile_switch.py capture # 手改活文件后回�
 
 ## 派发参数纪律（配套）
 
-Fleet 角色派发必须用 `subagent_type="fleet-<roleId>"`，禁止用 `category="visual-engineering"` 等 Sisyphus-Junior 优化模型入口。详见 [Dispatch-Case](./Dispatch-Case)。
+Fleet 角色派发必须用 `subagent_type="fleet-<roleId>"`，禁止用 `category="visual-engineering"` 等 Sisyphus-Junior 优化模型入口。详见 [AI编队Dispatch错误案例](./AI编队Dispatch错误案例)。
