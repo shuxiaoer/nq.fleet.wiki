@@ -8,6 +8,7 @@
 |---|---|
 | [Luban](./Luban) | 鲁班（fleet-luban）角色人设 v2 — Git/PR 自主闭环 |
 | [Architecture](./Architecture) | 三系统融合架构深度解析 |
+| [Fleet-Persona-Dispatch](./Fleet-Persona-Dispatch) | Fleet 人设设计 + 长任务派发（OntoLoom OS 实战） |
 | [Community-Strategy](./Community-Strategy) | 社区影响力策略和 90 天执行计划 |
 | [AI编队Dispatch错误案例](./AI编队Dispatch错误案例) | category vs subagent_type 派发案例与修复 |
 | [Configuration-Principles](./Configuration-Principles) | 免费模型（pangu）vs 付费（go）两种配置档案原理 |
