@@ -203,7 +203,7 @@ task(subagent_type="fleet-panguan",        prompt="验证修复的回执（SHA �
 | `src/index.js` | `fleetBlock()` 加一行野心原则；`tool.execute.before` 给 pstack 委托追加 `PSTACK_AMBITION_BLOCK` |
 | `test/plugin.test.mjs` | ambition 渲染断言 + 派发路径不变量断言（注册的 fleet agent 携带框架） |
 
-## 变更记录（G1-G6 审计闭合 + 中文详述对照，2026-12-10）
+## 变更记录（G1-G7 审计闭合 + 中文详述对照 + CTO 决策，2026-12-10）
 
 对照 Felix 原文逐条审计后闭合的 5 个缺口（PR #88）：
 
