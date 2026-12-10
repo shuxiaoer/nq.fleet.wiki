@@ -91,6 +91,79 @@
 野心框架（Felix Rieseberg）：Fleet 角色按 Altitude（目标之上的目标）/ Depth（像领域专家那样用硬工具）/ Range（调多个领域组队）工作，不只完成任务。
 ```
 
+## 如何使用
+
+野心框架**默认生效**——它已经在每个 Fleet 角色的 system prompt 里，不需要你做任何额外配置。你只要正常派发角色，角色就会按 Altitude → Depth → Range 的顺序自检并应用。要**主动引导**野心方向，有三种用法。
+
+### 1. 自动生效（默认，无需操作）
+
+派发任何 Fleet 角色，框架自动在场：
+
+```
+task(subagent_type="fleet-luban", prompt="修这个登录 bug")
+```
+
+鲁班收到后会自检：这是症状吗（Altitude）→ 我要用朴素工具吗（Depth，如 printf 调试）→ 需要别的领域吗（Range）。命中触发条件就自动往对应方向推，不命中就正常完成。
+
+### 2. 显式指定野心类型（在任务提示词里点名）
+
+当你确定该用哪种野心，直接在派发提示词里点名，角色会优先按你指定的类型走：
+
+| 想要 | 提示词关键词 | 效果 |
+|---|---|---|
+| 往上升一层 | "用高度 / altitude"、"目标之上的目标是什么"、"让这一类不再发生" | 角色先重述目标之上的目标，再动手 |
+| 往深一层 | "用深度 / depth"、"按四问改写"、"像专家那样" | 角色触发 Depth 流程（见用法 3） |
+| 往宽一层 | "用广度 / range"、"组队"、"还需要哪些领域" | 角色识别缺失领域并并行派发其他 Fleet 角色 |
+
+示例（深度）：
+```
+task(subagent_type="fleet-ningque", prompt="用深度：这个缓存层设计按四问改写——顶尖架构师会额外要求什么、最原始的约束素材是什么、用哪些硬方法、除了你还有什么能证明方案对。然后给出设计。")
+```
+
+示例（高度）：
+```
+task(subagent_type="fleet-suanpan", prompt="用高度：这个'加一个报表需求'——目标之上的目标是什么？能不能让这类报表需求不再需要人工提？先重述再评估。")
+```
+
+### 3. 触发 Depth 四问 playbook（`fleet/playbooks/depth.md`）
+
+四问程序做成**按需 playbook**，不在 persona 里常驻（避免每次派发膨胀）。两种触发方式：
+
+- **角色自动触发**：当 Depth 触发条件命中（正要用朴素工具 / 任务值得专家级方法），角色会 `Read fleet/playbooks/depth.md` 并走四问 + 改写。路径相对 package root（角色 prompt 里已有 root）。
+- **你显式触发**：提示词里说"按四问改写"或"走 depth playbook"，角色即加载。
+
+四问（回答后重写交付物）：
+
+1. **What would a top pro do that I'm not asking for?** —— 第一名会做什么我没要求的？
+2. **Rawest material.** —— 最原始的素材是什么，而不是我已加工过的？
+3. **Specific methods + tools.** —— 具体方法和工具是什么，不是"认真做"？
+4. **What besides me would prove it right?** —— 除了我，还有什么能证明结果对（外部判官 / 可复现证据）？
+
+改写格式：把"我会做 X"改写成"我用工具 T 在原始材料 M 上，产出可复现的证据 E，交外部判官 J 验证"。
+
+> 低价值任务不必走全流程——用 persona 里的 Depth stance 即可；高价值任务才加载 playbook。
+
+### 4. 组队（Range / 多角色并行）
+
+Range 的落地是 Fleet 已有的派发机制。需要多领域时，让主角色组队，或你直接并行派发多个 Fleet 角色：
+
+```
+task(subagent_type="fleet-maotouying", prompt="审计这个模块的并发风险")   // 洞察
+并行 task(subagent_type="fleet-luban",    prompt="按猫头鹰的发现修复")      // 工程
+task(subagent_type="fleet-panguan",        prompt="验证修复的回执（SHA 绑定）") // 判官
+```
+
+派发 Fleet 角色**必须**用 `subagent_type="fleet-<roleId>"`；用 `category=` 会落到 Sisyphus-Junior 通用执行器（见 [AI编队Dispatch错误案例](./AI编队Dispatch错误案例)）。
+
+### 速查
+
+| 我想要 | 怎么做 |
+|---|---|
+| 什么都不做也想有野心 | 正常派发即可，框架默认在场 |
+| 指定往上升 / 往深 / 往宽 | 提示词点名 `altitude` / `depth` / `range` |
+| 跑深度四问 | 说"按四问改写"或等角色自动 `Read fleet/playbooks/depth.md` |
+| 多领域组队 | 并行派发多个 `fleet-*` 角色（用 `subagent_type`，不用 `category`） |
+
 ## 验证
 
 | 项 | 结果 |
