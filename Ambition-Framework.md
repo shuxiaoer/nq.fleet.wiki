@@ -1,6 +1,6 @@
 # Ambition Framework
 
-> 把"有野心地使用 AI"落地到 Fleet 角色：三种野心（Altitude / Depth / Range）的决策框架、注入机制、per-role 指引、以及 Depth 四问 playbook。方法来源：Felix Rieseberg（Anthropic 工程主管，Claude Code 桌面版负责人）*"How to be more ambitious: A tutorial for humans with models"*。
+> 把"有野心地使用 AI"落地到 Fleet 角色：三种野心（Altitude / Depth / Range）的决策框架、Altitude 三级升阶阶梯、注入机制、per-role 指引、内联 Depth 四问、以及判官设计边界。方法来源：Felix Rieseberg（Anthropic 工程主管，Claude Code 桌面版负责人）*"How to be more ambitious: A tutorial for humans with models"*，并对照科普中国中文详述（kepuchina.cn）补全。
 
 ## 一句话原理
 
@@ -207,7 +207,7 @@ task(subagent_type="fleet-panguan",        prompt="验证修复的回执（SHA �
 
 ## 变更记录（G1-G7 审计闭合 + 中文详述对照 + CTO 决策，2026-12-10）
 
-对照 Felix 原文逐条审计后闭合的 5 个缺口（PR #88）：
+对照 Felix 原文 + 科普中国中文详述逐条审计后闭合的 7 个缺口（PR #88）：
 
 | # | 缺口 | Felix 原文 | 修复 |
 |---|---|---|---|
