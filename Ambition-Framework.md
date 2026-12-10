@@ -187,9 +187,10 @@ task(subagent_type="fleet-panguan",        prompt="验证修复的回执（SHA �
 | 项 | 结果 |
 |---|---|
 | `npm run check` | 60 skills, 22 playbooks, 2 agents, 11 guide, 97 commands, deterministic rebuild, zero cursor-isms |
-| `npm test` | **118 pass / 0 fail**（含 `fleet role prompt carries the ambition framework and per-role ambition`、`a dispatched fleet role keeps its ambition framework in the registered agent`） |
+| `npm test` | **118 pass / 0 fail**（含 `fleet role prompt carries the ambition framework and per-role ambition` 结构契约、`a dispatched fleet role keeps its ambition framework in the registered agent` 派发不变量） |
 | `npm run verify` | check + tests + smoke（source + tarball）全绿 |
 | 真机渲染 | fleet-luban / ningque / panguan / huashi 的 prompt 均含 `## 野心框架`、`### 前置条件`、`### Altitude/Depth/Range`、内联四问、`fleet-panguan`、`### 本角色野心指引`；`depth.md` 指针已移除 |
+| 结构契约（可失败，非同义反复） | ambition 测试断言：四型按 `Altitude → Depth → Range → 前置条件` **依赖序**出现且各带核心问题；Altitude 阶梯三级 `理解→决策→重设计` **有序**；Depth 四问 `1-4` **编号有序**；前置条件含两条款。**证明可失败**：人为把 Depth 段搬到 Altitude 前 → 测试转红（117 pass / 1 fail），还原后回绿 |
 | 行为验证（观测输出，非自报） | 给 fleet-luban 症状级任务"修 parseConfig 第 42 行空指针"，其输出含 Altitude 重构（类=边界信任违规，拒绝症状补丁）、Depth 硬工具（zod / fast-check / jsfuzz / discriminated union）、Range（fleet-panguan 判官 + fleet-ningque 条件）、前置条件检查、T/M/E/J 改写任务 |
 | 判官独立裁决 | fleet-panguan（pangu≠glm，作者≠判官）对 G1-G5 实现 **PASS 7/7**，回执 `0e2592c5…` |
 
@@ -214,6 +215,11 @@ task(subagent_type="fleet-panguan",        prompt="验证修复的回执（SHA �
 | G4 | 创意任务边界缺失 | "works less well for creative endeavors" | 补进 Altitude 注意 |
 | G5 | Range 组队不可执行 | 角色无 `tools.task`，不能自己 spawn | 改为诚实版：角色请求组队，编排器派发 |
 | G6 | Altitude 只有原则无分级路径 | 中文详述的 QBR 三级阶梯（理解→决策→重设计） | 新增 `三级升阶阶梯`（通用化后注入 Altitude 段） |
+| G7 | 验证只断言文本在场（子串测试在退化框架上也过） | 行为改变才是野心生效 | 新增**结构契约**测试：四型依赖序 + 阶梯三级有序 + 四问 1-4 有序 + 前置条件两条款；证明可失败（人为破坏顺序 → 转红） |
+
+**CTO 决策（从价值角度，2026-12-10）**：两个剩余项做了取舍——
+- **不做** LLM 判官 seam（把模型塞进 `engine.js`）：那是**有意的设计边界**（architecture.md：真实 LLM 判官委托给 plugin 层 `task` 工具派判官角色），硬接会破坏 Fleet 的确定性/可移植/零外部依赖属性，且真实判官路径（`fleet-panguan` 独立裁决）已存在且更强。
+- **做** 结构契约（G7）：证据链的真洞是"所有测试断言文本在场，无一断言行为改变"——同 Felix 原文"只换专业词汇、方法没变"的陷阱。把"框架结构完整且有序到达被派发角色"变成 CI 可失败的不变量，是 fleet/ 运行时内能独立做的最高价值项。
 
 **未采纳（诚实记录）**：中文详述结尾的"自我效能感"整段（Locke & Latham 目标设定研究、Dantzig、Bannister、Inner Game of Tennis）——它是对**人**的动机论述，不是角色指令。按本框架的 4-gate 测试，它过不了 `Role-derived`（来自角色职能？否）和 `Token-justified`（每次派发值得？否，是背景语境），故**不注入**角色 prompt。它是给人类读者看的"为什么需要野心"，留在本文档与 Felix 原文里即可。
 
