@@ -13,7 +13,7 @@
 | **Speed** | （同样活干得更快） | 已成熟，略过 | — |
 | **Altitude（高度）** | **目标本身对不对？** | 任务是症状（一个 bug、一个一次性请求），照做之后人类还得重复同一类工作 | 找目标之上的目标：让这一类不再发生，或留下 durable workflow 把人类从循环里去掉 |
 | **Depth（深度）** | **方法对不对？** | 正要用默认/朴素工具执行（猜、printf、markdown 表格、给自己打分） | 换专家工具；设不合理但可解的目标；对抗性挑战假设；产出新知识；交外部判官 |
-| **Range（广度）** | **组队对不对？** | 任务需要你不拥有的领域，或验证会变成自评 | 名词换动词；用 `task(subagent_type="fleet-<roleId>")` 组队；不角色扮演 |
+| **Range（广度）** | **组队对不对？** | 任务需要你不拥有的领域，或验证会变成自评 | 名词换动词；**在输出里请求组队**（列需要的 fleet 角色），由**编排器**用 `task(subagent_type="fleet-<roleId>")` 派发；不角色扮演 |
 
 **决策顺序：Altitude → Depth → Range。** 目标错了，方法和组队都无意义。每种野心给一个二元触发测试，角色无需重新推导即可判断何时用哪一种。
 
@@ -23,16 +23,18 @@
 
 | 位置 | 内容 | 渲染函数 |
 |---|---|---|
-| `AMBITION_FRAMEWORK` const | 共享框架：三种野心的定义 + 决策测试 + 判官/派发接线 | `buildFleetRolePrompt` 注入到每个角色 prompt |
+| `AMBITION_FRAMEWORK` const | 共享框架：前置条件 + 三种野心的定义 + 决策测试 + 内联四问 + 判官/派发接线 | `buildFleetRolePrompt` 注入到每个角色 prompt |
 | `ROLE_SKILLS[roleId].ambition` | per-role 一条 Altitude + 一条 Depth（按职能定制） | `buildRoleSkillSection` 渲染为 `### 本角色野心指引` |
-| `fleet/playbooks/depth.md` | Depth 四问改写程序（可复用 playbook） | 角色按需 `Read`（路径相对 package root） |
+| `PSTACK_AMBITION_BLOCK` const | pstack 委托（poteto-agent / pstack-*）用的简版：前置条件 + 三型 + 内联四问 | `tool.execute.before` 追加到非 fleet 派发 prompt |
 
 注入顺序（`buildFleetRolePrompt`）：身份 → 人设 → 决策权 → worker 规则 → pstack 能力指引（含 `AMBITION_FRAMEWORK`）→ 角色 skill + 野心指引 → 其他 skill → 协作指南 → 约束。
+
+> **历史**：早期版本把 Depth 四问做成独立 playbook `fleet/playbooks/depth.md`，按需 `Read`。审计发现它是**孤儿文件**——skill 工具只加载 `skills-auto`（pstack 构建镜像），`fleet/playbooks` 未注册，`skill(name="depth")` 用不了，角色只能靠相对路径碰运气 Read。已改为**四问直接内联进 Depth 段**（每次派发都可靠拿到），`depth.md` 删除，避免两份真源。
 
 ### 判官与派发接线
 
 - **外部判官**：Depth 的"用外部判官"接 `fleet-panguan`（判官，L0 read-only，作者≠判官，SHA 绑定，回执验证）—— Fleet 已有的独立裁决角色，正好是"永远不要让模型给自己打分"的落地。
-- **组队**：Range 的"assemble the crew"接 `task(subagent_type="fleet-<roleId>", ...)` —— Fleet 已有的派发机制（不是 category=，那会落到 Sisyphus-Junior）。
+- **组队**：Range 的"assemble the crew"接 Fleet 派发机制。**注意**：Fleet 角色 agent 定义里没有 `tools.task`（只有 poteto/pstack 且 `nestedTasks` 开启时才有），所以**角色自己不能 spawn 子 agent**——角色在输出里**请求组队**（列出需要的 fleet 角色与理由），由**编排器（父会话 / Sisyphus）**用 `task(subagent_type="fleet-<roleId>", ...)` 派发。用 `category=` 会落到 Sisyphus-Junior（见 [AI编队Dispatch错误案例](./AI编队Dispatch错误案例)）。
 
 ## Per-role 野心指引（全部 10 个角色）
 
@@ -49,9 +51,9 @@
 | `fleet-maotouying` 猫头鹰 | 不只找这个 bug——找这一类 bug；不只审计——设计防复发的门禁 | 用审查硬工具（blast-radius、vulture、lint 规则），不是读代码 |
 | `fleet-panguan` 判官 | 不只验证这个主张——验证产出本身；不只判 PASS——保证证据可复现 | 用判官硬方法（SHA 绑定、回执、输入摘要、作者≠判官），不是自评 |
 
-## Depth 四问 playbook（`fleet/playbooks/depth.md`）
+## Depth 四问（内联在 Depth 段）
 
-用户的"四问改写"提示词做成可复用 playbook，按需 Read。四问：
+用户的"四问改写"提示词**直接内联在 `AMBITION_FRAMEWORK` 的 Depth 段**里（每个角色每次派发都可靠拿到，不依赖外部文件加载）。四问：
 
 1. **What would a top pro do that I'm not asking for?** —— 这个领域的第一名会做什么，是任务描述里没要求的？（Q1 是 persona 里原本缺的一条）
 2. **Rawest material.** —— 我拿到的是加工过的材料，还是最原始的？回到原始数据/日志/复现，不从二手摘要推断。
@@ -59,6 +61,8 @@
 4. **What besides me would prove it right?** —— 外部判官（`fleet-panguan`）、可复现证据、SHA 绑定回执。永远不要让模型给自己打分。
 
 回答完四问，重写交付物：把"我会做 X"改写成"我用工具 T 在原始材料 M 上，产出可复现的证据 E，交外部判官 J 验证"。
+
+> 低价值任务不必走全流程——用 persona 里的 Depth stance 即可；高价值任务才走完整四问。
 
 ## Persona vs 任务提示词边界（4-gate 测试）
 
@@ -78,10 +82,10 @@
 | 三型框架 + 决策测试 | ✓ | ✓ | ✓ | ✓ | **注入**（已在 `AMBITION_FRAMEWORK`） |
 | 判官/派发接线 | ✓ | ✓ | ✓ | ✓ | **注入**（已存在） |
 | per-role Altitude + Depth | ✓ | ✓ | ✓ | ✓ | **注入**（已存在，10 个角色都点名了硬工具） |
-| 四问**程序** | ✓ | ✓ | **✗**（与现有 Depth 散文重叠：Q3↔专家工具、Q2↔对抗假设、Q4↔外部判官） | **✗**（每次派发都膨胀，边际行为改变小） | **Playbook，非 persona** |
+| 四问**程序** | ✓ | ✓ | ✓（重叠部分已重构为自问，Q1 是净新增） | ✓（四问紧凑，~8 行，内联代价小） | **内联 persona**（已从 playbook 改为内联） |
 | 四问**实例**（showcase PRD） | **✗**（一次交付、一个域） | **✗**（任务派生） | — | — | **只做任务提示词，永不注入** |
 
-**结论**：注入方法（四问程序做成 playbook），不注入实例（showcase PRD 留在单次任务提示词）。Q1 是 persona 里真正缺的，所以 playbook 不是纯冗余——它把重叠的动作重构为自问 + 显式改写步骤。
+**结论**：注入方法（四问程序内联进 Depth 段），不注入实例（showcase PRD 留在单次任务提示词）。Q1 是 persona 里原本缺的，四问把重叠的动作重构为自问 + 显式改写步骤，紧凑到值得常驻。原先把四问做成独立 playbook 的做法因**加载不到**（skill 目录不含 fleet/playbooks）已废弃。
 
 ## 编队调度表接线（`src/index.js`）
 
@@ -125,12 +129,12 @@ task(subagent_type="fleet-ningque", prompt="用深度：这个缓存层设计按
 task(subagent_type="fleet-suanpan", prompt="用高度：这个'加一个报表需求'——目标之上的目标是什么？能不能让这类报表需求不再需要人工提？先重述再评估。")
 ```
 
-### 3. 触发 Depth 四问 playbook（`fleet/playbooks/depth.md`）
+### 3. 触发 Depth 四问（内联，无需加载）
 
-四问程序做成**按需 playbook**，不在 persona 里常驻（避免每次派发膨胀）。两种触发方式：
+四问程序**直接内联在 Depth 段**，每个角色每次派发都已在场，不需要 Read 任何文件。两种触发方式：
 
-- **角色自动触发**：当 Depth 触发条件命中（正要用朴素工具 / 任务值得专家级方法），角色会 `Read fleet/playbooks/depth.md` 并走四问 + 改写。路径相对 package root（角色 prompt 里已有 root）。
-- **你显式触发**：提示词里说"按四问改写"或"走 depth playbook"，角色即加载。
+- **角色自动触发**：当 Depth 触发条件命中（正要用朴素工具 / 任务值得专家级方法），角色直接走内联的四问 + 改写。
+- **你显式触发**：提示词里说"按四问改写"或"用深度"，角色即走四问流程。
 
 四问（回答后重写交付物）：
 
@@ -141,7 +145,7 @@ task(subagent_type="fleet-suanpan", prompt="用高度：这个'加一个报表�
 
 改写格式：把"我会做 X"改写成"我用工具 T 在原始材料 M 上，产出可复现的证据 E，交外部判官 J 验证"。
 
-> 低价值任务不必走全流程——用 persona 里的 Depth stance 即可；高价值任务才加载 playbook。
+> 低价值任务不必走全流程——用 persona 里的 Depth stance 即可；高价值任务才走完整四问。
 
 ### 4. 组队（Range / 多角色并行）
 
@@ -161,26 +165,40 @@ task(subagent_type="fleet-panguan",        prompt="验证修复的回执（SHA �
 |---|---|
 | 什么都不做也想有野心 | 正常派发即可，框架默认在场 |
 | 指定往上升 / 往深 / 往宽 | 提示词点名 `altitude` / `depth` / `range` |
-| 跑深度四问 | 说"按四问改写"或等角色自动 `Read fleet/playbooks/depth.md` |
-| 多领域组队 | 并行派发多个 `fleet-*` 角色（用 `subagent_type`，不用 `category`） |
+| 跑深度四问 | 说"按四问改写"——四问已内联，无需加载任何文件 |
+| 多领域组队 | 角色在输出里请求组队，编排器并行派发多个 `fleet-*` 角色（用 `subagent_type`，不用 `category`） |
 
 ## 验证
 
 | 项 | 结果 |
 |---|---|
 | `npm run check` | 60 skills, 22 playbooks, 2 agents, 11 guide, 97 commands, deterministic rebuild, zero cursor-isms |
-| `npm test` | **114 pass / 0 fail**（含 `fleet role prompt carries the ambition framework and per-role ambition`） |
+| `npm test` | **118 pass / 0 fail**（含 `fleet role prompt carries the ambition framework and per-role ambition`、`a dispatched fleet role keeps its ambition framework in the registered agent`） |
 | `npm run verify` | check + tests + smoke（source + tarball）全绿 |
-| 真机渲染 | fleet-luban / ningque / panguan / huashi 的 prompt 均含 `## 野心框架`、`### Altitude/Depth/Range`、`fleet-panguan`、`fleet/playbooks/depth.md` 指针、`### 本角色野心指引` |
+| 真机渲染 | fleet-luban / ningque / panguan / huashi 的 prompt 均含 `## 野心框架`、`### 前置条件`、`### Altitude/Depth/Range`、内联四问、`fleet-panguan`、`### 本角色野心指引`；`depth.md` 指针已移除 |
+| 行为验证（观测输出，非自报） | 给 fleet-luban 症状级任务"修 parseConfig 第 42 行空指针"，其输出含 Altitude 重构（类=边界信任违规，拒绝症状补丁）、Depth 硬工具（zod / fast-check / jsfuzz / discriminated union）、Range（fleet-panguan 判官 + fleet-ningque 条件）、前置条件检查、T/M/E/J 改写任务 |
+| 判官独立裁决 | fleet-panguan（pangu≠glm，作者≠判官）对 G1-G5 实现 **PASS 7/7**，回执 `0e2592c5…` |
 
 ## 文件
 
 | 文件 | 改动 |
 |---|---|
-| `fleet/agents.js` | `AMBITION_FRAMEWORK` const（决策框架 + Depth→playbook 指针）；`ROLE_SKILLS` 10 个角色的 `ambition` 字段；`buildRoleSkillSection` 渲染 `### 本角色野心指引`；`buildFleetRolePrompt` 注入框架 |
-| `fleet/playbooks/depth.md` | 新增：Depth 四问改写程序（按需 Read） |
-| `src/index.js` | `fleetBlock()` 加一行野心原则 |
-| `test/plugin.test.mjs` | 新增 ambition 渲染断言 |
+| `fleet/agents.js` | `AMBITION_FRAMEWORK` const（前置条件 + 决策框架 + 内联四问）；`ROLE_SKILLS` 10 个角色的 `ambition` 字段；`PSTACK_AMBITION_BLOCK`（pstack 委托简版，含前置条件 + 内联四问）；`buildRoleSkillSection` 渲染 `### 本角色野心指引`；`buildFleetRolePrompt` 注入框架 |
+| ~~`fleet/playbooks/depth.md`~~ | **已删除**——原 Depth 四问 playbook 是孤儿文件（skill 目录不含 fleet/playbooks），四问已内联进 Depth 段 |
+| `src/index.js` | `fleetBlock()` 加一行野心原则；`tool.execute.before` 给 pstack 委托追加 `PSTACK_AMBITION_BLOCK` |
+| `test/plugin.test.mjs` | ambition 渲染断言 + 派发路径不变量断言（注册的 fleet agent 携带框架） |
+
+## 变更记录（G1-G5 审计闭合，2026-12-10）
+
+对照 Felix 原文逐条审计后闭合的 5 个缺口（PR #88）：
+
+| # | 缺口 | Felix 原文 | 修复 |
+|---|---|---|---|
+| G1 | 前置条件缺失 | "a computer with the ability to install software and access to all kinds of relevant data (either using MCP connectors or other means)"（文章强调两次） | 新增 `### 前置条件（Prerequisite）` 段 + PSTACK 简版一行 |
+| G2 | depth.md 孤儿（加载不到） | 四问程序 | 四问内联进 Depth 段，删除 `fleet/playbooks/depth.md` |
+| G3 | Altitude"喂数据"缺失 | "give the model as much data as you can get your hands on" | 补进 Altitude 动作 |
+| G4 | 创意任务边界缺失 | "works less well for creative endeavors" | 补进 Altitude 注意 |
+| G5 | Range 组队不可执行 | 角色无 `tools.task`，不能自己 spawn | 改为诚实版：角色请求组队，编排器派发 |
 
 ## 相关
 
