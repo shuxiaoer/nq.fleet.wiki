@@ -6,6 +6,11 @@
 
 | 页面 | 内容 |
 |---|---|
+| [What-Is-NQFleet](./What-Is-NQFleet) | 是什么 / 和普通 AI 编程差在哪（三系统 + 10 角色 + 诚实边界） |
+| [Why-Governance](./Why-Governance) | 为什么需要权限 / 预算 / 判官（越权 · 烧钱 · 自审） |
+| [The-10-Roles](./The-10-Roles) | 10 个角色：人设 / 激活 / 自治 / 预算 / 专责（真源 fleet.yaml） |
+| [Governance-Engine](./Governance-Engine) | 治理引擎实现到什么程度（权限 / 预算函数 + 运行时边界） |
+| [Judge-And-Receipts](./Judge-And-Receipts) | 判官闸序列 + SHA 回执（作者 ≠ 判官 · fail-closed） |
 | [Luban](./Luban) | 鲁班（fleet-luban）角色人设 v2 — Git/PR 自主闭环 |
 | [Architecture](./Architecture) | 三系统融合架构深度解析 |
 | [Fleet-Persona-Dispatch](./Fleet-Persona-Dispatch) | Fleet 人设设计 + 长任务派发（OntoLoom OS 实战） |
