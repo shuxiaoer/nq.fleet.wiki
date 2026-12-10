@@ -185,7 +185,7 @@ nq.fleet 有权限检查和预算检查的函数，也配有测试。但 `src/` 
 
 ## 相关文档
 
-- [内容策略文档](./content-strategy-master.md) 是这次任务的最终产出。
-- [研究综合](./cmo-research-synthesis.md) 汇总了 4 份研究和 3 个角色产出，也是策略文档的输入。
-- [Fleet 人设与派发](./wiki-fleet-persona-dispatch.md) 讲 10 个角色的设计方式，以及另一次长任务的派发过程。
-- [Fleet 架构](./architecture.md) 讲三个系统如何合并成一个插件，第 7 节是已知的限制。
+- [内容策略文档](https://github.com/shuxiaoer/nq.fleet/blob/main/fleet/docs/content-strategy-master.md) 是这次任务的最终产出。
+- [研究综合](https://github.com/shuxiaoer/nq.fleet/blob/main/fleet/docs/cmo-research-synthesis.md) 汇总了 4 份研究和 3 个角色产出，也是策略文档的输入。
+- [Fleet 人设与派发](./Fleet-Persona-Dispatch) 讲 10 个角色的设计方式，以及另一次长任务的派发过程。
+- [Fleet 架构](./Architecture) 讲三个系统如何合并成一个插件，第 7 节是已知的限制。

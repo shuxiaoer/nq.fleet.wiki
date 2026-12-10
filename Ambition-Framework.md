@@ -187,7 +187,7 @@ task(subagent_type="fleet-panguan",        prompt="验证修复的回执（SHA �
 | 项 | 结果 |
 |---|---|
 | `npm run check` | 60 skills, 22 playbooks, 2 agents, 11 guide, 97 commands, deterministic rebuild, zero cursor-isms |
-| `npm test` | **118 pass / 0 fail**（含 `fleet role prompt carries the ambition framework and per-role ambition` 结构契约、`a dispatched fleet role keeps its ambition framework in the registered agent` 派发不变量） |
+| `npm test` | **119 pass / 0 fail**（含 `fleet role prompt carries the ambition framework and per-role ambition` 结构契约、`a dispatched fleet role keeps its ambition framework in the registered agent` 派发不变量） |
 | `npm run verify` | check + tests + smoke（source + tarball）全绿 |
 | 真机渲染 | fleet-luban / ningque / panguan / huashi 的 prompt 均含 `## 野心框架`、`### 前置条件`、`### Altitude/Depth/Range`、内联四问、`fleet-panguan`、`### 本角色野心指引`；`depth.md` 指针已移除 |
 | 结构契约（可失败，非同义反复） | ambition 测试断言：四型按 `Altitude → Depth → Range → 前置条件` **依赖序**出现且各带核心问题；Altitude 阶梯三级 `理解→决策→重设计` **有序**；Depth 四问 `1-4` **编号有序**；前置条件含两条款。**证明可失败**：人为把 Depth 段搬到 Altitude 前 → 测试转红（117 pass / 1 fail），还原后回绿 |

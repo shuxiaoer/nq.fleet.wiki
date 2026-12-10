@@ -4,7 +4,7 @@
 > 派发部分用真实案例——OntoLoom OS（本体操作系统）隔夜长任务（2026-12-08，58 任务 / 5 波次）——逐层拆解。
 > 由墨客（moke）撰写，面向中国开发者社区。
 >
-> 相关：[鲁班人设 v2](./wiki-luban.md) · [鲁班自动 Commit/PR 原理](./wiki-luban-principle.md) · [Fleet 架构](./architecture.md) · [隔夜长任务案例研究](./case-study-overnight-run.md)
+> 相关：[鲁班人设](./Luban) · [鲁班自动 Commit/PR 原理](./Luban-PR-Principle) · [Fleet 架构](./Architecture) · [隔夜长任务案例研究](https://github.com/shuxiaoer/nq.fleet/blob/main/fleet/docs/case-study-overnight-run.md)
 
 ---
 
@@ -301,10 +301,10 @@ W4 应用面落地后另有浏览器走查截图存于 `.omo/evidence/ontoloom-o
 
 ## 四、相关文档
 
-- [Fleet 架构](./architecture.md) — 三系统融合架构与三个钩子
-- [隔夜长任务案例研究](./case-study-overnight-run.md) — 6 条 AI 编队优化 → 治理引擎
-- [鲁班人设 v2](./wiki-luban.md) — 单角色人设升级样本
-- [鲁班自动 Commit/PR 原理](./wiki-luban-principle.md) — 工程交付角色的决策算法
-- [特性树](./feature-tree.md) — 全部特性与实现文件清单
+- [Fleet 架构](./Architecture) — 三系统融合架构与三个钩子
+- [隔夜长任务案例研究](https://github.com/shuxiaoer/nq.fleet/blob/main/fleet/docs/case-study-overnight-run.md) — 6 条 AI 编队优化 → 治理引擎
+- [鲁班人设](./Luban) — 单角色人设升级样本
+- [鲁班自动 Commit/PR 原理](./Luban-PR-Principle) — 工程交付角色的决策算法
+- [特性树](https://github.com/shuxiaoer/nq.fleet/blob/main/fleet/docs/feature-tree.md) — 全部特性与实现文件清单
 - [fleet.yaml](../../fleet.yaml) — 角色注册表（唯一真源）
 - OntoLoom OS 变更（ontonexus 仓）：`openspec/changes/archive/2026-12-08-ontoloom-os/`（proposal / design / tasks / specs）

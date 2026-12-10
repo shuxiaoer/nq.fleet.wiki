@@ -2,6 +2,7 @@
 
 > 本文档记录鲁班角色的最新人设升级：从"rotating 工程执行者"进化为"standing 工程交付者 + Git/PR 自主闭环"。
 > 由墨客（moke）和 CMO 协同撰写，面向中国开发者社区。
+> 注：当前 `fleet.yaml` 中鲁班已升到 v3（多终端调度 + 自主 PR 决策），见 [Luban-PR-Principle](./Luban-PR-Principle)。
 
 ---
 
@@ -149,7 +150,8 @@ gh pr create --base main --head <branch> --title <title> --body <模板>
 
 ## 相关文档
 
-- [Fleet 架构](../docs/architecture.md) — 三系统融合架构
-- [社区策略](../docs/community-strategy.md) — 90 天影响力计划
-- [CONTRIBUTING.md](../../CONTRIBUTING.md) — 如何贡献新 Fleet 角色
-- [fleet.yaml](../../fleet.yaml) — 角色注册表（唯一真源）
+- [Fleet 架构](./Architecture) — 三系统融合架构
+- [社区策略](./Community-Strategy) — 90 天影响力计划
+- [鲁班自动 Commit/PR 原理](./Luban-PR-Principle) — v3 多终端调度与自主 PR 决策
+- [CONTRIBUTING.md](https://github.com/shuxiaoer/nq.fleet/blob/main/CONTRIBUTING.md) — 如何贡献新 Fleet 角色
+- [fleet.yaml](https://github.com/shuxiaoer/nq.fleet/blob/main/fleet.yaml) — 角色注册表（唯一真源）

@@ -83,12 +83,12 @@ Install is explicit (tool-triggered), never silent — nothing installs at impor
 | `test/recover.test.mjs` | 13 |
 | `test/checkpoint.test.mjs` | 6 |
 | `test/deps.test.mjs` | 12 |
-| `test/plugin.test.mjs` | 14 |
+| `test/plugin.test.mjs` | 20 |
 | `test/loop.test.mjs` | 11 |
 | `npm run verify` | green (check + tests + smoke + smoke --tarball) |
 
 ## Related
 
-- Feature tree: `fleet/docs/feature-tree.md`
-- Case study: `fleet/docs/case-study-overnight-run.md`
-- Architecture: `fleet/docs/architecture.md`
+- [Feature tree](https://github.com/shuxiaoer/nq.fleet/blob/main/fleet/docs/feature-tree.md) — all features and implementation files
+- [Case study](https://github.com/shuxiaoer/nq.fleet/blob/main/fleet/docs/case-study-overnight-run.md) — 6 AI-fleet optimizations → governance engine
+- [Architecture](./Architecture) — the three-system fusion architecture
