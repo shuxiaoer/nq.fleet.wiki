@@ -77,20 +77,54 @@ nq.fleet 的协作模型（fleet/agents.js 的 COLLAB_GUIDE）让角色之间可
 
 ---
 
-## 六、附：本案例的派发记录（可复现）
+## 六、派发记录：派发了多少次、如何派发
 
-```text
-# 研究阶段（内置 agent，无对应 Fleet 角色）
-explore  ：nq.fleet 产品/资产清单
-librarian：知乎平台机制
-librarian：公众号平台机制
-librarian：GitHub star 增长案例
+### 6.1 派发机制（如何派发）
 
-# 编队阶段（Fleet 角色，按语义意图派发）
-task(subagent_type="fleet-suanpan",  ...)  # 需求闸/优先级
-task(subagent_type="fleet-ningque",  ...)  # CTO 技术骨干
-task(subagent_type="fleet-maotouying", ...)  # 风险审计
-task(subagent_type="fleet-moke",    ...)  # 文档产出
-```
+nq.fleet 的意图路由分两步：
 
-> 诚实注：本任务运行中，Fleet 角色会话多次 stall/aborted（suanpan、maotouying、moke），部分产出由编排者直接收尾。这本身也是 nq.fleet 当前成熟度的真实记录——编队能跑，但稳定性仍在早期。
+1. **注入**：每轮对话，插件通过 `experimental.chat.system.transform` 钩子把 `<fleet-delegation-table>`（每个角色的 domain/trigger 自然语言描述）推入系统提示（src/index.js:168-173）。
+2. **匹配与派发**：Sisyphus（oh-my-openagent 的编排器，本身是一个 LLM）读这张表，把模糊长任务按语义拆成子任务，匹配到对应角色，再用 `task(subagent_type="fleet-<roleId>", prompt="...")` 派发（fleet/metadata.js:7-123）。
+
+两条硬规则：
+- **Fleet 角色必须用 `subagent_type="fleet-<roleId>"`**。如果用 `category` 派发，会落到 Sisyphus-Junior 通用执行器而不是 Fleet 角色——插件有派发守卫，会注入纠正文本要求改用 `subagent_type`（src/index.js:196-209）。
+- **内置 agent**（explore/librarian/oracle/plan/metis/momus）用于 Fleet 角色覆盖不到的领域，比如外部研究——Fleet 没有「外部研究」角色，所以研究阶段留在内置 agent。
+
+### 6.2 派发统计（派发了多少次）
+
+本次长任务共 **15 次** `task()` 派发（含 resume 续跑）：
+
+| 类别 | 角色/agent | 派发次数 | 结果 |
+|---|---|---|---|
+| 内置研究 | explore | 1 | ✅ 产品/资产清单 |
+| 内置研究 | librarian（公众号） | 2（首次 stall，重派） | ✅ |
+| 内置研究 | librarian（知乎） | 1 | ✅ |
+| 内置研究 | librarian（GitHub star） | 1 | ✅ |
+| Fleet 编队 | fleet-suanpan | 4（原派 + resume + 重派 + resume） | ✅ 优先级/准入闸/止损线 |
+| Fleet 编队 | fleet-ningque | 1 | ✅ 技术骨干 |
+| Fleet 编队 | fleet-maotouying | 3（原派 + 重派 + resume） | ✅ 风险审计 |
+| Fleet 编队 | fleet-moke | 2（两次均 stall，取消） | ❌ 交付物改由编排者直接撰写 |
+| **合计** | | **15** | **3 份 Fleet 产出 + 4 份研究** |
+
+> 说明：Fleet 编队共 10 次派发，成功交付 3 份（suanpan/ningque/maotouying）；moke 两次 stall 后取消，其交付物（策略文档 + 本案例 wiki）由编排者基于综合底稿直接撰写。
+
+### 6.3 每次派发明细
+
+| # | subagent_type | 任务 | 会话 ID | 结果 |
+|---|---|---|---|---|
+| 1 | explore | nq.fleet 产品/资产清单 | bg_7e25503b | ✅ |
+| 2 | librarian | 公众号平台机制 | bg_09e79c4f → 重派 bg_31c98749 | ✅（重派后） |
+| 3 | librarian | 知乎平台机制 | bg_5f5a4ef2 | ✅ |
+| 4 | librarian | GitHub star 增长案例 | bg_9ff03e17 | ✅ |
+| 5 | fleet-suanpan | 需求闸/优先级/准入闸/止损线 | bg_8414cb0f → resume → 重派 bg_492c65a0 → resume | ✅ |
+| 6 | fleet-ningque | CTO 技术骨干（三系统/真能力 vs 边界/剧集大纲） | bg_5cba2b74 | ✅ |
+| 7 | fleet-maotouying | 诚实审计/风险登记 | bg_0d236e6d → 重派 bg_972c389f → resume | ✅ |
+| 8 | fleet-moke | 最终策略文档 + 案例 wiki | bg_f817e8ec → 重派 bg_1b997387 | ❌ 两次 stall，取消 |
+
+### 6.4 稳定性记录（诚实）
+
+- Fleet 角色会话多次 stall/aborted：suanpan、maotouying 各多次续跑；moke 两次 stall 后取消。
+- 研究 agent 中公众号 librarian 首次 stall，重派后 3 分钟完成。
+- **这本身是 nq.fleet 当前成熟度的真实记录：编队能跑，但稳定性仍在早期**——会话 stall 是当前最大的运维成本，也是推广前必须解决的问题之一。
+
+> 可复现性：任何装了 nq.fleet + oh-my-openagent 的用户，都可以用同样的 `task(subagent_type="fleet-<roleId>")` 方式派发自己的编队；研究类子任务则用内置 explore/librarian 补位。
