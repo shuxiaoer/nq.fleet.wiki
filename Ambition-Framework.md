@@ -194,6 +194,8 @@ task(subagent_type="fleet-panguan",        prompt="验证修复的回执（SHA �
 | 行为验证（观测输出，非自报） | 给 fleet-luban 症状级任务"修 parseConfig 第 42 行空指针"，其输出含 Altitude 重构（类=边界信任违规，拒绝症状补丁）、Depth 硬工具（zod / fast-check / jsfuzz / discriminated union）、Range（fleet-panguan 判官 + fleet-ningque 条件）、前置条件检查、T/M/E/J 改写任务 |
 | 判官独立裁决 | fleet-panguan（pangu≠glm，作者≠判官）对 G1-G5 实现 **PASS 7/7**，回执 `0e2592c5…` |
 
+**判官设计边界（已写入 `fleet/docs/architecture.md`，commit `015c816`）**：Fleet **永不自己调模型**——`LLMEngine` 是 fail-closed 桩（`LLM_UNAVAILABLE`），不是缺功能。Fleet 的价值主张是确定性、可移植、零网络的运行时（CI 里离线跑、无密钥、无外部依赖），把 LLM 塞进判官引擎会破坏这三点。真实 LLM 判官委托给 plugin 层 `task` 工具派独立判官角色（`fleet-panguan`，作者≠判官、模型族不同）——比进程内引擎 lane 更强的独立性保证。`DeterministicEngine` 是出厂默认，按关键词用 criteria 评估证据，所以回执只跟喂进去的 criteria 一样强（短关键词式 criteria + 对应证据）。**不要"修"那个桩去加模型调用——那是边界不是缺口。**
+
 ## 文件
 
 | 文件 | 改动 |
