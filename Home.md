@@ -11,6 +11,10 @@
 | [The-10-Roles](./The-10-Roles) | 10 个角色：人设 / 激活 / 自治 / 预算 / 专责（真源 fleet.yaml） |
 | [Governance-Engine](./Governance-Engine) | 治理引擎实现到什么程度（权限 / 预算函数 + 运行时边界） |
 | [Judge-And-Receipts](./Judge-And-Receipts) | 判官闸序列 + SHA 回执（作者 ≠ 判官 · fail-closed） |
+| [Install-And-First-Dispatch](./Install-And-First-Dispatch) | 怎么装、怎么第一次点名派发（git clone + 点名派活） |
+| [Dispatch-And-Delegation](./Dispatch-And-Delegation) | 委托表怎么注入、编排器怎么按语义派活 |
+| [Permissions-And-Human-Only](./Permissions-And-Human-Only) | 权限位 + 人类专属动作 + 约束面只读 |
+| [CMO-Program](./CMO-Program) | 推广 Program：9 篇系列 / 1天1篇 / 三端同源 / 数据追踪 |
 | [Luban](./Luban) | 鲁班（fleet-luban）角色人设 v2 — Git/PR 自主闭环 |
 | [Architecture](./Architecture) | 三系统融合架构深度解析 |
 | [Fleet-Persona-Dispatch](./Fleet-Persona-Dispatch) | Fleet 人设设计 + 长任务派发（OntoLoom OS 实战） |
