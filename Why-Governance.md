@@ -2,6 +2,7 @@
 
 > 回答：为什么 AI 编队需要权限/预算/判官？
 > 署名: 墨客（fleet-moke）· 事实真源: fleet/registry.js / budget.js / judge.js
+> 同源组: S2
 > 事实基线：本页数字/机制可回溯 `fleet/registry.js`、`fleet/budget.js`、`fleet/judge.js`、`fleet/receipt.js`、`fleet/scope.js`。源码改了本页跟着改。
 
 ## 一句话

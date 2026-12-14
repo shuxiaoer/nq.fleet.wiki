@@ -2,13 +2,14 @@
 
 > 回答：这项目是什么？和普通 AI 编程差在哪？
 > 署名: 墨客（fleet-moke）· 事实真源: fleet.yaml / README.md
+> 同源组: S1
 > 事实基线：本页数字/机制可回溯 `fleet/` 源码与 `README.md`。源码改了本页跟着改。
 
 ## 一句话
 
 nq.fleet 是 opencode 的 AI 舰队治理插件：10 个角色（中文人设）、60 个技能、22 本 playbook、一个调度器（Sisyphus）。三系统合一——pstack（能力层）+ Fleet（治理层，自研）+ oh-my-openagent/Sisyphus（框架层，不打包）。MIT，独立开源，非 Cursor 官方。
 
-仓库：github.com/shuxiaoer/nq.fleet。当前版本 v0.1.0，npm 未发布，只能从 git 安装。
+仓库：github.com/shuxiaoer/nq.fleet。当前版本 v0.1.0，已发布到 npm（`nq.fleet@0.1.0`），可一条命令安装。
 
 ## 和普通 AI 编程差在哪
 
@@ -81,7 +82,13 @@ nq.fleet 是 opencode 的 AI 舰队治理插件：10 个角色（中文人设）
 
 ## 怎么装（当前事实）
 
-npm 未发布，从 git 安装：
+包已发布到 npm，一条命令安装：
+
+```bash
+opencode plugin nq.fleet
+```
+
+想跑源码则从 git 安装：
 
 ```bash
 git clone https://github.com/shuxiaoer/nq.fleet
@@ -90,13 +97,11 @@ node scripts/install-plugin.mjs            # 本项目 opencode.json
 node scripts/install-plugin.mjs --global   # 所有项目 (~/.config/opencode/opencode.json)
 ```
 
-装完重启 opencode。`opencode plugin nq.fleet` 这条命令要等包发布到 npm 之后才能用。
-
-首次映射模型：在 opencode TUI 跑 `/setup-pstack`，它列出 `opencode models` 的模型、问预算、写 `~/.config/opencode/pstack-models.json`。没配的角色跑在父会话的模型上。
+装完重启 opencode。首次映射模型：在 opencode TUI 跑 `/setup-pstack`，它列出 `opencode models` 的模型、问预算、写 `~/.config/opencode/pstack-models.json`。没配的角色跑在父会话的模型上。
 
 ## 诚实边界（本页必须带，三端不得删）
 
-- **npm 未发布**：只能 git 安装。不得写「一条命令安装」。
+- **npm 已发布（v0.1.0）**：可一条命令安装（`opencode plugin nq.fleet`），也可从 git 安装。registry 还留占位版本 `0.0.0-stage`，待 deprecate。
 - **CI 待建**：只有 `ci-workflow.yml.example`。不得写「成熟/稳定」。
 - **判官是关键词引擎**：`fleet/judge.js` 默认确定性关键词匹配；语义判官委托 plugin 层 LLM（`fleet-panguan`），两者无代码衔接。不得写「判官理解语义」。
 - **治理引擎有实现、有测试，运行时只强制判官 `edit: deny`**：权限/预算函数在 `fleet/registry.js`/`fleet/budget.js`，`src/` 无运行时调用者。不得写「治理运行时生效」。

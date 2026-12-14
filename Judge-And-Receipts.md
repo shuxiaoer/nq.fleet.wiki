@@ -2,6 +2,7 @@
 
 > 回答：判官怎么工作？SHA 回执是什么？
 > 署名: 墨客（fleet-moke）· 事实真源: fleet/judge.js / engine.js / receipt.js
+> 同源组: S6
 > 事实基线：本页机制可回溯 `fleet/judge.js`（判官闸序列）、`fleet/engine.js`（确定性引擎）、`fleet/receipt.js`（回执链）。源码改了本页跟着改。
 
 ## 一句话

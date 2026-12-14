@@ -7,9 +7,17 @@
 
 ## 一句话
 
-nq.fleet 没有 npm 包，没有一键式安装。它是一个 git 仓库，clone 下来跑一条命令，就能点名派第一个角色。全程不超过五分钟。
+nq.fleet 已发布到 npm（`nq.fleet@0.1.0`），一条命令安装：`opencode plugin nq.fleet`。想跑源码则 clone 下来跑一条配置器，全程不超过五分钟。
 
-## 装：git clone，一条命令
+## 装：一条命令，或从源码
+
+包已上 npm，装它只需一条命令：
+
+```bash
+opencode plugin nq.fleet
+```
+
+想跑源码（checkout、或未发布前）则 clone 仓库跑配置器：
 
 ```bash
 git clone https://github.com/shuxiaoer/nq.fleet.git
@@ -43,7 +51,7 @@ agents domain run --name maotouying --query "审查这个仓库的架构耦合�
 
 ## 诚实边界
 
-- npm 未发布：只能从 git 安装。不得写「一条命令安装」。
+- npm 已发布（v0.1.0）：可一条命令安装（`opencode plugin nq.fleet`），也可从 git 安装。registry 还留着一个占位版本 `0.0.0-stage`，待 deprecate。
 - CI 待建：仓库只有 `ci-workflow.yml.example`。不得写「成熟/稳定」。
 - 判官是关键词引擎，不是语义：`fleet/judge.js` 默认走确定性关键词匹配。不得写「判官能理解语义」。
 - 治理引擎有实现、有测试，但运行时只强制判官 `edit: deny`：权限/预算函数在 `fleet/registry.js` / `fleet/budget.js`，`src/` 里无运行时调用者。不得写「治理已在运行时生效」。
